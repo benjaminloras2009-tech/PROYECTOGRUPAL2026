@@ -1,14 +1,19 @@
 
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <title>Reservar una mesa | Lora's Coffe</title>
   <meta name="description" content="Reserva tu mesa en Lora's Coffe.">
 
+  <script src="../js/rutas.js" defer></script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Josefin+Sans:wght@400;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/estilos.css">
@@ -57,16 +62,18 @@
           por WhatsApp para confirmar tu reserva.
         </p>
 
-        <form class="form-reserva-pagina" id="form-reserva">
+        <form class="form-reserva-pagina" id="form-reserva" novalidate>
 
           <div class="campo">
             <label for="nombre">Nombre</label>
+
             <input
               type="text"
               id="nombre"
               name="nombre"
               placeholder="Escribe tu nombre"
               autocomplete="name"
+              maxlength="30"
               required>
           </div>
 
@@ -74,6 +81,7 @@
 
             <div class="campo">
               <label for="fecha">Fecha</label>
+
               <input
                 type="date"
                 id="fecha"
@@ -83,6 +91,7 @@
 
             <div class="campo">
               <label for="hora">Hora</label>
+
               <input
                 type="time"
                 id="hora"
@@ -265,43 +274,184 @@
 
   </footer>
 
-  <!-- FUNCIONAMIENTO DEL FORMULARIO -->
+  <!-- VALIDACIONES Y ENVÍO -->
   <script>
 
-    const formularioReserva = document.getElementById("form-reserva");
-    const campoFecha = document.getElementById("fecha");
+    const NUMERO_WHATSAPP = "59175632445";
 
-    const ahora = new Date();
+    const formulario = document.getElementById("form-reserva");
 
-    const hoy = new Date(
-      ahora.getTime() - ahora.getTimezoneOffset() * 60000
-    ).toISOString().split("T")[0];
+    const nombre = document.getElementById("nombre");
+    const fecha = document.getElementById("fecha");
+    const hora = document.getElementById("hora");
+    const personas = document.getElementById("personas");
+    const sucursal = document.getElementById("sucursal");
 
-    campoFecha.min = hoy;
+    const MIN_NOMBRE = 3;
+    const MAX_NOMBRE = 30;
 
-    formularioReserva.addEventListener("submit", function(event) {
+    // Solo letras Unicode y espacios
+    const regexNombre = /^[\p{L}\p{M}]+(?:\s+[\p{L}\p{M}]+)*$/u;
+
+    nombre.maxLength = MAX_NOMBRE;
+
+    // FECHA ACTUAL
+    function obtenerFechaActual() {
+
+      const hoy = new Date();
+
+      const año = hoy.getFullYear();
+      const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+      const dia = String(hoy.getDate()).padStart(2, "0");
+
+      return `${año}-${mes}-${dia}`;
+    }
+
+    fecha.min = obtenerFechaActual();
+
+    // VALIDAR NOMBRE
+    function validarNombre() {
+
+      const valor = nombre.value.trim();
+
+      if (valor === "") {
+        nombre.setCustomValidity("El nombre es obligatorio.");
+        return false;
+      }
+
+      if (valor.length < MIN_NOMBRE) {
+        nombre.setCustomValidity("El nombre debe tener al menos 3 caracteres.");
+        return false;
+      }
+
+      if (valor.length > MAX_NOMBRE) {
+        nombre.setCustomValidity("El nombre no puede superar los 30 caracteres.");
+        return false;
+      }
+
+      if (!regexNombre.test(valor)) {
+        nombre.setCustomValidity("Solo se permiten letras y espacios. No se permiten números ni caracteres especiales.");
+        return false;
+      }
+
+      nombre.setCustomValidity("");
+      return true;
+    }
+
+    // BLOQUEAR CARACTERES NO PERMITIDOS
+    nombre.addEventListener("input", function() {
+
+      this.value = this.value.replace(/[^\p{L}\p{M}\s]/gu, "");
+
+      validarNombre();
+
+    });
+
+    // VALIDAR FECHA
+    function validarFecha() {
+
+      if (fecha.value === "") {
+        fecha.setCustomValidity("La fecha es obligatoria.");
+      }
+      else if (fecha.value < obtenerFechaActual()) {
+        fecha.setCustomValidity("No puedes seleccionar una fecha pasada.");
+      }
+      else {
+        fecha.setCustomValidity("");
+      }
+    }
+
+    // VALIDAR HORA
+    function validarHora() {
+
+      if (hora.value === "") {
+        hora.setCustomValidity("La hora es obligatoria.");
+        return;
+      }
+
+      if (fecha.value === obtenerFechaActual()) {
+
+        const ahora = new Date();
+
+        const horaActual =
+          String(ahora.getHours()).padStart(2, "0") + ":" +
+          String(ahora.getMinutes()).padStart(2, "0");
+
+        if (hora.value <= horaActual) {
+          hora.setCustomValidity("Selecciona una hora que todavía no haya pasado.");
+          return;
+        }
+      }
+
+      hora.setCustomValidity("");
+    }
+
+    // VALIDAR PERSONAS
+    function validarPersonas() {
+
+      if (personas.value === "") {
+        personas.setCustomValidity("Selecciona la cantidad de personas.");
+      } else {
+        personas.setCustomValidity("");
+      }
+    }
+
+    // VALIDAR SUCURSAL
+    function validarSucursal() {
+
+      if (sucursal.value === "") {
+        sucursal.setCustomValidity("Selecciona una sucursal.");
+      } else {
+        sucursal.setCustomValidity("");
+      }
+    }
+
+    // EVENTOS
+    fecha.addEventListener("change", function() {
+      validarFecha();
+      validarHora();
+    });
+
+    hora.addEventListener("change", validarHora);
+    personas.addEventListener("change", validarPersonas);
+    sucursal.addEventListener("change", validarSucursal);
+
+    // VALIDAR ANTES DE ENVIAR
+    formulario.addEventListener("submit", function(event) {
 
       event.preventDefault();
 
-      const nombre = document.getElementById("nombre").value.trim();
-      const fecha = document.getElementById("fecha").value;
-      const hora = document.getElementById("hora").value;
-      const personas = document.getElementById("personas").value;
-      const sucursal = document.getElementById("sucursal").value;
+      const nombreValido = validarNombre();
 
+      validarFecha();
+      validarHora();
+      validarPersonas();
+      validarSucursal();
+
+      if (!nombreValido || !formulario.checkValidity()) {
+        formulario.reportValidity();
+        return;
+      }
+
+      // OBTENER DATOS
+      const nombreValor = nombre.value.trim().replace(/\s+/g, " ");
+      const fechaValor = fecha.value;
+      const horaValor = hora.value;
+      const personasValor = personas.value;
+      const sucursalValor = sucursal.value;
+
+      // CREAR MENSAJE
       const mensaje =
-        "Hola, quisiera reservar una mesa en Lora's Coffe.\n" +
-        "Nombre: " + nombre + "\n" +
-        "Fecha: " + fecha + "\n" +
-        "Hora: " + hora + "\n" +
-        "Personas: " + personas + "\n" +
-        "Sucursal: " + sucursal;
+        "Hola, quisiera reservar una mesa en Lora's Coffe.\n\n" +
+        "Nombre: " + nombreValor + "\n" +
+        "Fecha: " + fechaValor + "\n" +
+        "Hora: " + horaValor + "\n" +
+        "Personas: " + personasValor + "\n" +
+        "Sucursal: " + sucursalValor;
 
-      // Cambia este número por el WhatsApp real.
-      const numeroWhatsApp = "5910000000";
-
+      // ENVIAR A WHATSAPP
       const enlace =
-        "https://wa.me/" + numeroWhatsApp +
+        "https://wa.me/" + NUMERO_WHATSAPP +
         "?text=" + encodeURIComponent(mensaje);
 
       window.open(enlace, "_blank", "noopener,noreferrer");
