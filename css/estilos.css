@@ -338,3 +338,31 @@ select:focus-visible, .slider:focus-visible {
     height: 180px;
   }
 }
+/* BOTÓN VER MÁS DE GALERÍA */
+
+.galeria-ver-mas {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+}
+
+.galeria-ver-mas .btn {
+    display: inline-block;
+    padding: 14px 32px;
+
+    background: #4A2415;
+    color: white;
+
+    border-radius: 5px;
+    text-decoration: none;
+
+    font-family: "Josefin Sans", Arial, sans-serif;
+    font-weight: 600;
+
+    transition: .25s ease;
+}
+
+.galeria-ver-mas .btn:hover {
+    background: #8F6736;
+    transform: translateY(-2px);
+}
