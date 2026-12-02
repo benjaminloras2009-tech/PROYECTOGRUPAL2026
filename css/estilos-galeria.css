@@ -1,3 +1,4 @@
+
 /* GALERÍA - LORA'S COFFE */
 
 :root {
@@ -381,4 +382,82 @@ body {
     grid-template-columns: 1fr;
   }
 
+}
+
+/* MENÚ DE NAVEGACIÓN */
+
+.nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    width: 100%;
+    min-height: 84px;
+    padding: 0 15px;
+
+    background: var(--crema-clara);
+    border-bottom: 1px solid var(--borde);
+}
+
+/* ENLACES DEL MENÚ */
+
+.nav a {
+    text-decoration: none;
+    color: var(--cafe-oscuro);
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+
+    transition: color .25s ease;
+}
+
+/* EFECTO AL PASAR EL MOUSE */
+
+.nav a:hover {
+    color: var(--arena-oscuro);
+}
+
+/* ADAPTACIÓN A CELULARES */
+
+@media (max-width: 600px) {
+
+    .nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 18px;
+        padding: 20px 15px;
+    }
+
+    .nav a {
+        font-size: 14px;
+    }
+
+}
+.btn-header {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 170px;
+    height: 56px;
+
+    background: var(--cafe);
+    color: white;
+
+    border: none;
+    border-radius: 5px;
+
+    text-decoration: none;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+
+    transition: background .3s ease;
+}
+
+/* EFECTO AL PASAR EL MOUSE */
+
+.btn-header:hover {
+    background: var(--arena-oscuro);
+    color: white;
 }
